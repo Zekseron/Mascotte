@@ -1,6 +1,6 @@
-# Mascotte 0.10.2 — Mac
+# Mascotte 0.10.2 — Windows e Mac
 
-Questa release aggiorna **Mac Apple Silicon**. Su Windows la versione disponibile resta la **0.9.9**. [Release Windows 0.9.9](https://github.com/Zekseron/Mascotte/releases/tag/v0.9.9)
+Disponibile per **Windows x64** e **Mac Apple Silicon**. Su Windows questa versione porta anche il fumetto con gli avvisi e i promemoria, le sveglie e la Diagnostica introdotti nelle versioni 0.10.0 e 0.10.1.
 
 ## Correzione
 
@@ -12,7 +12,10 @@ Questa release aggiorna **Mac Apple Silicon**. Su Windows la versione disponibil
 - Test automatici su macOS, Windows e Linux a ogni modifica (355).
 - Prove sul Mac: 8766 occupata da un'altra copia di Mascotte (riserva 8767), 8766–8768 tutte occupate (porta scelta dal sistema), avvisi di un hook reale arrivati in entrambi i casi, Diagnostica con il nome del programma che occupa la porta.
 
+- Prove su Windows: ZIP e installer NSIS, aggiornamento locale dalla 0.9.9, fumetto e sveglie, Diagnostica, porta di riserva e avvisi da sessioni reali di Codex e Claude.
+
 ## Aggiornamento
 
-- In Mascotte per Mac, apri **Impostazioni → Controlla aggiornamenti**.
-- Per una nuova installazione, scarica `Mascotte-Mac-0.10.2-arm64.zip`, estrailo e sposta `Mascotte.app` in Applicazioni. Il pacchetto usa la firma locale di Mascotte. [Guida all'installazione](https://github.com/Zekseron/Mascotte/blob/main/LEGGIMI.md)
+- In Mascotte per Windows o Mac, apri **Impostazioni → Controlla aggiornamenti**.
+- Su Windows, usa `Mascotte-Setup-0.10.2-x64.exe` oppure estrai tutto lo ZIP `Mascotte-Windows-0.10.2-x64.zip`. [Guida Windows](https://github.com/Zekseron/Mascotte/blob/main/WINDOWS.md)
+- Su Mac, scarica `Mascotte-Mac-0.10.2-arm64.zip`, estrailo e sposta `Mascotte.app` in Applicazioni. Il pacchetto usa la firma locale di Mascotte. [Guida all'installazione](https://github.com/Zekseron/Mascotte/blob/main/LEGGIMI.md)
