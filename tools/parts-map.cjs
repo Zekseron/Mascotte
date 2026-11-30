@@ -132,12 +132,30 @@ function lumaFrame(data, w, h) {
   collarNeedsCream(result, label, data, w, h);
   fingersNotLeather(result, data, w, h);
   wrongColorPieces(result, data, w, h, top, height);
+  strayHair(result, data, w, h, top, height);
+  // Bordo della manica (working in piedi, 30/11/2026): fra la giacca e il contorno restano pixel arancio scuro incerti che non
+  // si ricoloravano e lasciavano un filo arancione. Se toccano la giacca e ne hanno il colore, diventano giacca (fino a 4 passi).
+  for (let step = 0; step < 4; step++) {
+    const add = [];
+    for (let i = 0; i < n; i++) {
+      if (result[i] !== 'dubbio' && !(result[i] === null && label[i] && label[i] !== 'contorno')) continue;
+      const x = i % w;
+      if (![x + 1 < w ? i + 1 : -1, x > 0 ? i - 1 : -1, i + w < n ? i + w : -1, i - w >= 0 ? i - w : -1].some(j => j >= 0 && result[j] === 'giacca')) continue;
+      const [hue, sat, val] = rgbToHsv(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
+      // Anche le pieghe arancio-bruno della manica (writing, tonalità da 8°): il contorno vero resta, è sotto 0,28 di luminosità.
+      if (hue >= 8 && hue <= 45 && sat >= 0.45 && val >= 0.28) add.push(i);
+    }
+    for (const i of add) result[i] = 'giacca';
+  }
   for (let i = 0; i < n; i++) if (result[i] === 'dubbio') result[i] = null;
   // Il colletto sta attorno al collo: più in basso il crema chiaro è luce di mani e dita (pelle) o riflesso (nessuna parte).
   for (let i = 0; i < n; i++) if (result[i] === 'colletto' && (Math.floor(i / w) - top) / height > 0.55) result[i] = label[i] === 'pelle' ? 'pelle' : null;
   // Nel viso il cuoio non c'è: sopracciglia e linee scure prese per cuoio (anche assorbendo piccole ciocche vicine) sono capelli.
   for (let i = 0; i < n; i++) if (result[i] === 'cuoio' && (Math.floor(i / w) - top) / height < 0.3) result[i] = 'capelli';
+  // Dopo il passaggio cuoio → capelli qui sopra: nella parte alta il braccio alzato può arrivarci come cuoio.
+  sleeveInHair(result, data, w, h);
   markIrises(result, data, label, w, h, top, height);
+  outerHalo(result, data, w, h);
   // Il contorno scuro non si ricolora; gli occhi sono la parte ambra dentro il viso (piccole zone «capelli» circondate da pelle).
   return result;
 }
@@ -171,7 +189,7 @@ function borderShare(cells, w, h, inside, test) {
 }
 function markIrises(result, data, label, w, h, top, height) {
   // Solo la testa (fino a un terzo della figura): esclude matita, blocco e colletto.
-  const n = w * h, limitY = top + 0.34 * height;
+  const n = w * h, limitY = top + 0.34 * height, before = result.slice();
   const white = new Uint8Array(n), amber = new Uint8Array(n), dark = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
     if (Math.floor(i / w) > limitY || !label[i]) continue;
@@ -226,7 +244,8 @@ function markIrises(result, data, label, w, h, top, height) {
     let count = 0; for (let i = 0; i < n; i++) count += fill[i];
     if (count >= 15 && count <= 1600) for (let i = 0; i < n; i++) if (fill[i]) result[i] = 'occhi';
   });
-  // Un «occhio» lontano da ogni bianco dell'occhio (più di 7 pixel) è un sopracciglio o un riflesso: torna ai capelli.
+  // Un «occhio» lontano da ogni bianco dell'occhio (più di 7 pixel) è un sopracciglio o un riflesso: torna alla parte che aveva
+  // (la manica del braccio alzato vicino alla testa restava capelli, 30/11/2026), o ai capelli se non ne aveva una.
   const anyWhite = new Uint8Array(n);
   components(white, w, h, cells => { if (cells.length >= 3) for (const i of cells) anyWhite[i] = 1; });
   const nearWhite = new Uint8Array(n);
@@ -235,13 +254,21 @@ function markIrises(result, data, label, w, h, top, height) {
     const x = i % w, y = (i - x) / w;
     for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < w && ny < h) nearWhite[ny * w + nx] = 1; }
   }
-  for (let i = 0; i < n; i++) if (result[i] === 'occhi' && !nearWhite[i]) result[i] = 'capelli';
+  for (let i = 0; i < n; i++) if (result[i] === 'occhi' && !nearWhite[i]) result[i] = before[i] && before[i] !== 'occhi' ? before[i] : 'capelli';
   // Macchioline «capelli» rimaste dentro un'iride: diventano occhi.
   const hair = new Uint8Array(n); for (let i = 0; i < n; i++) if (result[i] === 'capelli' && Math.floor(i / w) <= limitY) hair[i] = 1;
   components(hair, w, h, cells => {
     if (cells.length > 60) return;
     const inside = new Uint8Array(n); for (const i of cells) inside[i] = 1;
     if (borderShare(cells, w, h, inside, j => result[j] === 'occhi') >= 0.5) for (const i of cells) result[i] = 'occhi';
+  });
+  // Un'iride sta dentro il viso: un pezzo di «occhi» a meno di 5 pixel dal fondo trasparente e circondato soprattutto dalla
+  // giacca è il bordo chiaro della manica del braccio alzato (celebrate da seduta) e torna giacca.
+  const eyes = new Uint8Array(n); for (let i = 0; i < n; i++) if (result[i] === 'occhi') eyes[i] = 1;
+  const nearEmpty = i => { const x = i % w, y = (i - x) / w; for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < w && ny < h && data[(ny * w + nx) * 4 + 3] <= 20) return true; } return false; };
+  components(eyes, w, h, cells => {
+    const inside = new Uint8Array(n); for (const i of cells) inside[i] = 1;
+    if (cells.some(nearEmpty) && borderShare(cells, w, h, inside, j => result[j] === 'giacca') >= 0.3) for (const i of cells) result[i] = 'giacca';
   });
 }
 
@@ -330,6 +357,88 @@ function wrongColorPieces(result, data, w, h, top, height) {
       }
       if (to) for (const i of cells) result[i] = to;
     });
+  }
+}
+
+// Braccio alzato davanti ai capelli senza contorno (celebrate da seduta, 30/11/2026): la zona viene votata «capelli» e la manica
+// prende il colore dei capelli. I capelli non arrivano mai a tonalità 30° piena (misure sui fogli: massimo 27–29°), la giacca sì:
+// quei pixel sono semi di giacca, che si allarga ai pixel «capelli» vicini ancora arancio-giallo (tonalità ≥ 22°, ombre e polsino),
+// mai al cuore rosso-arancio dei capelli (9–21°).
+function sleeveInHair(result, data, w, h) {
+  const n = w * h, seed = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    if (result[i] !== 'capelli') continue;
+    const [hue, sat, val] = rgbToHsv(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
+    if (hue >= 30 && hue <= 50 && sat >= 0.6 && val >= 0.7) seed[i] = 1;
+  }
+  let frontier = [];
+  for (let step = 0; step < 12 && frontier.length; step++) {
+    const next = [];
+    for (const i of frontier) {
+      const x = i % w;
+      for (const j of [x + 1 < w ? i + 1 : -1, x > 0 ? i - 1 : -1, i + w < n ? i + w : -1, i - w >= 0 ? i - w : -1]) {
+        if (j < 0 || result[j] !== 'capelli') continue;
+        const [hue, sat, val] = rgbToHsv(data[j * 4], data[j * 4 + 1], data[j * 4 + 2]);
+        if (hue >= 22 && hue <= 50 && sat >= 0.55 && val >= 0.5) { result[j] = 'giacca'; next.push(j); }
+      }
+    }
+    frontier = next;
+  }
+}
+
+// Alone esterno (working in piedi, 30/11/2026): oltre il contorno scuro c'è un bordo semitrasparente colorato (alfa 21–254) senza
+// parte, che non si ricolorava e lasciava un filo arancione attorno a giacca e capelli. Prende la parte più frequente entro 4 pixel.
+function outerHalo(result, data, w, h) {
+  const n = w * h, add = [];
+  for (let i = 0; i < n; i++) {
+    const alpha = data[i * 4 + 3];
+    if (result[i] || alpha <= 20 || alpha >= 255) continue;
+    const [hue, sat] = rgbToHsv(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
+    if (sat < 0.4 || (hue > 50 && hue < 340)) continue;
+    const x = i % w, y = (i - x) / w, votes = {};
+    let outside = false;
+    for (let dy = -2; dy <= 2 && !outside; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const nx = x + dx, ny = y + dy;
+      if (nx >= 0 && ny >= 0 && nx < w && ny < h && data[(ny * w + nx) * 4 + 3] <= 20) { outside = true; break; }
+    }
+    if (!outside) continue;
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      const part = result[ny * w + nx]; if (part) votes[part] = (votes[part] || 0) + 1;
+    }
+    const best = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
+    if (best) add.push([i, best[0]]);
+  }
+  for (const [i, part] of add) result[i] = part;
+}
+
+// Pezzi di «capelli» staccati dalla capigliatura (30/11/2026): metallo grigio della chiave inglese (nessuna parte), luci chiare
+// delle dita (pelle) e, sotto le spalle, ombre spente di manica o mano (working da seduta: saturazione < 0,62, mentre le
+// ciocche staccate dal contorno restano sature) che prendono la parte che le circonda di più fra giacca e pelle.
+function strayHair(result, data, w, h, top, height) {
+  const n = w * h, mask = new Uint8Array(n), pieces = [];
+  for (let i = 0; i < n; i++) if (result[i] === 'capelli') mask[i] = 1;
+  components(mask, w, h, cells => pieces.push(cells));
+  if (pieces.length < 2) return;
+  const largest = pieces.reduce((a, b) => (b.length > a.length ? b : a));
+  for (const cells of pieces) {
+    if (cells === largest || cells.length > 1500) continue;
+    let r = 0, g = 0, b = 0, y = 0; const around = {};
+    for (const i of cells) {
+      r += data[i * 4]; g += data[i * 4 + 1]; b += data[i * 4 + 2]; y += Math.floor(i / w);
+      const x = i % w, yy = (i - x) / w;
+      for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) {
+        const nx = x + dx, ny = yy + dy; if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const part = result[ny * w + nx]; if (part && part !== 'capelli') around[part] = (around[part] || 0) + 1;
+      }
+    }
+    const k = cells.length, [, sat, val] = rgbToHsv(r / k, g / k, b / k), relY = (y / k - top) / height;
+    let to;
+    if (sat < 0.12) to = null;
+    else if (sat < 0.35 && val > 0.8 && around.pelle) to = 'pelle';
+    else if (relY > 0.4 && sat < 0.62 && (around.giacca || around.pelle)) to = (around.giacca || 0) >= (around.pelle || 0) ? 'giacca' : 'pelle';
+    else continue;
+    for (const i of cells) result[i] = to;
   }
 }
 
@@ -522,11 +631,37 @@ function applyFixes(fixes, cell, labels, frame, fw) {
       components(mask, fw, fh, cells => {
         let outside = 0;
         for (const i of cells) { const x = i % fw, y = (i - x) / fw; if (x < x0 || x > x1 || y < y0 || y > y1) outside++; }
-        if (outside >= 40) for (const i of cells) keep[i] = 1;
+        // Bastano 12 pixel fuori: la spalla che sporge appena sopra libro o blocco (reading e writing, 30/11/2026) restava
+        // senza colore personalizzato. Copertina, chiave e matita non hanno l'arancio della giacca.
+        if (outside >= 12) for (const i of cells) keep[i] = 1;
       });
+      // Pieghe e bordi sottili della manica (arancio-bruno, fuori da jacketColor) attaccati alla manica tenuta: restano anche
+      // loro, fino a 2 pixel, altrimenti nella manica ricolorata rimanevano puntini arancioni (writing, 30/11/2026).
+      for (let step = 0; step < 2; step++) {
+        const grow = [];
+        for (let i = 0; i < labels.length; i++) {
+          if (keep[i] || labels[i] !== 'giacca') continue;
+          const x = i % fw;
+          if ([x + 1 < fw ? i + 1 : -1, x > 0 ? i - 1 : -1, i + fw, i - fw].some(j => j >= 0 && j < labels.length && keep[j])) grow.push(i);
+        }
+        for (const i of grow) keep[i] = 1;
+      }
     }
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      const i = y * fw + x, label = labels[i]; if (!label) continue;
+      const i = y * fw + x, label = labels[i];
+      // Il crema del colletto tolto da un riquadro precedente (punta sinistra accanto alla matita in writing) torna colletto.
+      // «strap»: il blu petrolio della bretella (writing, fra matita e colletto) è salopette anche se era rimasto senza parte.
+      if (fix.strap && frame[i * 4 + 3] > 200) {
+        const [hue, s, v] = rgbToHsv(frame[i * 4], frame[i * 4 + 1], frame[i * 4 + 2]);
+        if (hue >= 160 && hue <= 225 && s > 0.2 && v > 0.15 && v < 0.72) { labels[i] = 'salopette'; continue; }
+      }
+      if (!label) {
+        if (fix.collar && frame[i * 4 + 3] > 200) {
+          const [hue, s, v] = rgbToHsv(frame[i * 4], frame[i * 4 + 1], frame[i * 4 + 2]);
+          if (hue >= 28 && hue <= 50 && s < 0.45 && v > 0.8) labels[i] = 'colletto';
+        }
+        continue;
+      }
       let clear = fix.clear?.includes(label) && !keep[i];
       // Carta e pagine: chiare e crema-gialle (tonalità oltre 32°), mentre la pelle è pesca (15–25°).
       if (!clear && fix.clearPale && label === 'pelle') { const [hue, s, v] = rgbToHsv(frame[i * 4], frame[i * 4 + 1], frame[i * 4 + 2]); clear = v > 0.75 && (s < 0.2 || (hue >= 32 && s < 0.5)); }
@@ -535,6 +670,18 @@ function applyFixes(fixes, cell, labels, frame, fw) {
       if (fix.clearGrey && ['cuoio', 'salopette', 'giacca'].includes(labels[i])) {
         const [, s, v] = rgbToHsv(frame[i * 4], frame[i * 4 + 1], frame[i * 4 + 2]);
         if (s < 0.15 && v < 0.95) labels[i] = null;
+      }
+      // «hair»: dentro il riquadro la pelle col colore pieno dei capelli (saturazione > 0,55, tonalità < 24°) è un ricciolo
+      // unito alla mano senza contorno (listening in piedi, 30/11/2026). La mano, meno satura, resta pelle.
+      if (fix.hair && labels[i] === 'pelle') {
+        const [hue, s, v] = rgbToHsv(frame[i * 4], frame[i * 4 + 1], frame[i * 4 + 2]);
+        if ((hue < 24 || hue > 345) && s > 0.55 && v > 0.3) labels[i] = 'capelli';
+      }
+      // «skin»: dentro il riquadro i capelli chiari e poco saturi sono dita sovrapposte ai capelli (listening in piedi).
+      // Anche la giacca rosata (tonalità < 22°, la giacca anche in ombra sta sopra): le dita in ombra della mano che tiene la lente (look) diventavano nere con una giacca scura.
+      if (fix.skin && (labels[i] === 'capelli' || labels[i] === 'giacca')) {
+        const [hue, s, v] = rgbToHsv(frame[i * 4], frame[i * 4 + 1], frame[i * 4 + 2]);
+        if (labels[i] === 'capelli' ? hue < 40 && s < 0.45 && v > 0.78 : (hue < 22 || hue > 340) && s < 0.75 && v > 0.45) labels[i] = 'pelle';
       }
       if (fix.collar && ['pelle', 'capelli', 'giacca'].includes(labels[i])) {
         const [hue, s, v] = rgbToHsv(frame[i * 4], frame[i * 4 + 1], frame[i * 4 + 2]);

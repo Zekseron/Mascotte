@@ -1,8 +1,8 @@
 {
-  "nota": "Correzioni manuali della mappa delle parti (tools/parts-map.cjs), applicate dopo il calcolo automatico. Coordinate in pixel della cella 320×512. «clear»: parti che dentro il riquadro diventano «nessuna parte»; «clearPale»: anche i pixel chiari quasi senza colore (pagine) classificati pelle. «replace»: modifica solo le parti indicate nel riquadro. «clearGrey»: i pixel grigi quasi senza colore (metallo) diventano «nessuna parte». «collar»: i pixel chiari crema (tonalità ≥ 28°, poco saturi) classificati pelle, capelli o giacca diventano colletto; il collo pesca resta pelle.",
+  "nota": "Correzioni manuali della mappa delle parti (tools/parts-map.cjs), applicate dopo il calcolo automatico. Coordinate in pixel della cella 320×512. «clear»: parti che dentro il riquadro diventano «nessuna parte»; «clearPale»: anche i pixel chiari quasi senza colore (pagine) classificati pelle. «replace»: modifica solo le parti indicate nel riquadro. «clearGrey»: i pixel grigi quasi senza colore (metallo) diventano «nessuna parte». «collar»: i pixel chiari crema (tonalità ≥ 28°, poco saturi) classificati pelle, capelli o giacca diventano colletto; il collo pesca resta pelle. «hair»: nel riquadro la pelle col colore pieno dei capelli torna capelli. «skin»: nel riquadro i capelli chiari e la giacca rosata (tonalità < 22°) tornano pelle. «strap»: nel riquadro il blu petrolio (bretella) diventa salopette.",
   "fix": [
     {
-      "motivo": "libro tenuto in mano nelle pose di lettura: copertina e pagine non sono parti di Luma",
+      "motivo": "libro tenuto in mano nelle pose di lettura: copertina e pagine non sono parti di Luma (bordo alto a 262 dal 30/11/2026: sopra c'è la spalla, che deve prendere il colore della giacca)",
       "cells": [
         "10:3",
         "11:3",
@@ -13,7 +13,7 @@
       ],
       "rect": [
         100,
-        257,
+        262,
         196,
         326
       ],
@@ -46,7 +46,7 @@
       "clearPale": true
     },
     {
-      "motivo": "blocco per appunti e matita nelle pose di scrittura: la carta crema somiglia alla pelle",
+      "motivo": "blocco per appunti e matita nelle pose di scrittura: la carta crema somiglia alla pelle (bordo alto a 264 dal 30/11/2026: sopra c'è la fascia fra collo e blocco)",
       "cells": [
         "2:4",
         "3:4",
@@ -59,7 +59,7 @@
       ],
       "rect": [
         110,
-        258,
+        264,
         207,
         327
       ],
@@ -119,36 +119,356 @@
     {
       "motivo": "riflessi e ciocche della testa nelle pose sedute, inclusa la ciocca sulla fronte mentre lavora",
       "cells": [
-        "8:9", "9:9", "10:9", "11:9", "12:9", "13:9", "14:9", "15:9",
-        "0:10", "1:10", "2:10", "3:10", "4:10", "5:10", "6:10", "7:10",
-        "8:10", "9:10", "10:10", "11:10", "12:10", "3:11", "4:11", "5:11", "6:11", "7:11"
+        "8:9",
+        "9:9",
+        "10:9",
+        "11:9",
+        "12:9",
+        "13:9",
+        "14:9",
+        "15:9",
+        "0:10",
+        "1:10",
+        "2:10",
+        "3:10",
+        "4:10",
+        "5:10",
+        "6:10",
+        "7:10",
+        "8:10",
+        "9:10",
+        "10:10",
+        "11:10",
+        "12:10",
+        "3:11",
+        "4:11",
+        "5:11",
+        "6:11",
+        "7:11"
       ],
-      "rect": [55, 70, 265, 169],
-      "replace": { "giacca": "capelli" }
+      "rect": [
+        55,
+        70,
+        265,
+        169
+      ],
+      "replace": {
+        "giacca": "capelli"
+      }
     },
     {
       "motivo": "sommità della testa nelle pose di festa da seduta, separata dalla manica del braccio alzato",
-      "cells": ["13:10", "14:10", "15:10", "0:11", "1:11", "2:11"],
-      "rect": [116, 70, 265, 145],
-      "replace": { "giacca": "capelli" }
+      "cells": [
+        "13:10",
+        "14:10",
+        "15:10",
+        "0:11",
+        "1:11",
+        "2:11"
+      ],
+      "rect": [
+        116,
+        70,
+        265,
+        145
+      ],
+      "replace": {
+        "giacca": "capelli"
+      }
     },
     {
-      "motivo": "matita sopra il blocco nelle pose di scrittura: arancio come la giacca, ma è un oggetto in mano",
-      "cells": ["2:4", "3:4", "4:4", "5:4", "6:4", "7:4", "8:4", "9:4"],
-      "rect": [98, 215, 165, 262],
-      "clear": ["giacca"]
+      "motivo": "matita sopra il blocco nelle pose di scrittura: arancio come la giacca, ma è un oggetto in mano (solo i fotogrammi con la matita in alto: dove è in basso il riquadro toglieva la giacca accanto alla bretella)",
+      "cells": [
+        "2:4",
+        "5:4",
+        "8:4",
+        "9:4"
+      ],
+      "rect": [
+        98,
+        215,
+        165,
+        262
+      ],
+      "clear": [
+        "giacca"
+      ]
     },
     {
       "motivo": "manico grigio della chiave inglese sopra il meccanismo nelle pose di lavoro in piedi: metallo, non salopette o cuoio",
-      "cells": ["4:3", "5:3", "6:3", "7:3", "8:3", "9:3"],
-      "rect": [95, 230, 175, 300],
+      "cells": [
+        "4:3",
+        "5:3",
+        "6:3",
+        "7:3",
+        "8:3",
+        "9:3"
+      ],
+      "rect": [
+        95,
+        230,
+        175,
+        300
+      ],
       "clearGrey": true
     },
     {
       "motivo": "colletto nella posa di ascolto: ha lo stesso crema chiaro delle luci della pelle, quindi il colore non basta",
-      "cells": ["1:2", "2:2", "3:2", "4:2", "5:2"],
-      "rect": [148, 244, 205, 276],
+      "cells": [
+        "1:2",
+        "2:2",
+        "3:2",
+        "4:2",
+        "5:2"
+      ],
+      "rect": [
+        148,
+        244,
+        205,
+        276
+      ],
       "collar": true
+    },
+    {
+      "motivo": "look in piedi: anello e manico della lente sono un oggetto in mano (prima diventavano capelli o giacca a seconda del fotogramma)",
+      "cells": [
+        "7:8",
+        "8:8",
+        "9:8",
+        "10:8",
+        "11:8"
+      ],
+      "rect": [
+        70,
+        172,
+        154,
+        250
+      ],
+      "clear": [
+        "giacca"
+      ]
+    },
+    {
+      "motivo": "look in piedi: manico della lente fra anello e mano",
+      "cells": [
+        "7:8",
+        "8:8",
+        "9:8",
+        "10:8",
+        "11:8"
+      ],
+      "rect": [
+        100,
+        240,
+        128,
+        262
+      ],
+      "clear": [
+        "giacca",
+        "capelli"
+      ]
+    },
+    {
+      "motivo": "look in piedi: capelli ingranditi nella lente, a sinistra dell'iride, presi per occhi in alcuni fotogrammi",
+      "cells": [
+        "7:8",
+        "8:8",
+        "9:8",
+        "10:8",
+        "11:8"
+      ],
+      "rect": [
+        78,
+        182,
+        104,
+        214
+      ],
+      "replace": {
+        "occhi": "capelli"
+      }
+    },
+    {
+      "motivo": "look in piedi: capelli ingranditi nella lente, sopra l'iride",
+      "cells": [
+        "7:8",
+        "8:8",
+        "9:8",
+        "10:8",
+        "11:8"
+      ],
+      "rect": [
+        78,
+        174,
+        126,
+        190
+      ],
+      "replace": {
+        "occhi": "capelli"
+      }
+    },
+    {
+      "motivo": "colletto sopra il libro nelle pose di lettura: le punte crema venivano prese per giacca",
+      "cells": [
+        "10:3",
+        "11:3",
+        "12:3",
+        "13:3",
+        "14:3",
+        "15:3",
+        "0:4",
+        "1:4"
+      ],
+      "rect": [
+        125,
+        228,
+        200,
+        262
+      ],
+      "collar": true
+    },
+    {
+      "motivo": "onde sonore dell'ascolto in piedi: effetto giallo attaccato alla mano, non giacca",
+      "cells": [
+        "1:2",
+        "2:2",
+        "3:2",
+        "4:2",
+        "5:2"
+      ],
+      "rect": [
+        40,
+        170,
+        102,
+        242
+      ],
+      "clear": [
+        "giacca"
+      ]
+    },
+    {
+      "motivo": "capelli dietro la spalla destra nell'ascolto in piedi, uniti a mano e collo senza contorno",
+      "cells": [
+        "1:2",
+        "2:2",
+        "3:2",
+        "4:2",
+        "5:2"
+      ],
+      "rect": [
+        55,
+        195,
+        185,
+        272
+      ],
+      "hair": true
+    },
+    {
+      "motivo": "dita della mano all'orecchio nell'ascolto in piedi: chiare, davanti ai capelli",
+      "cells": [
+        "1:2",
+        "2:2",
+        "3:2",
+        "4:2",
+        "5:2"
+      ],
+      "rect": [
+        70,
+        150,
+        150,
+        245
+      ],
+      "skin": true
+    },
+    {
+      "motivo": "colletto nelle pose di scrittura: la parte sinistra crema veniva presa per pelle",
+      "cells": [
+        "2:4",
+        "3:4",
+        "4:4",
+        "5:4",
+        "6:4",
+        "7:4",
+        "8:4",
+        "9:4"
+      ],
+      "rect": [
+        135,
+        236,
+        205,
+        266
+      ],
+      "collar": true
+    },
+    {
+      "motivo": "look in piedi: capelli ingranditi nella parte sinistra della lente, presi per pelle in quattro fotogrammi",
+      "cells": [
+        "7:8",
+        "8:8",
+        "9:8",
+        "10:8",
+        "11:8"
+      ],
+      "rect": [
+        70,
+        172,
+        132,
+        250
+      ],
+      "hair": true
+    },
+    {
+      "motivo": "look in piedi: dita in ombra della mano che tiene la lente, prese per giacca",
+      "cells": [
+        "7:8",
+        "8:8",
+        "9:8",
+        "10:8",
+        "11:8"
+      ],
+      "rect": [
+        80,
+        240,
+        150,
+        290
+      ],
+      "skin": true
+    },
+    {
+      "motivo": "writing 3:4 e 6:4: solo la punta della matita sopra il blocco (più in basso che negli altri fotogrammi); la giacca a sinistra resta",
+      "cells": [
+        "3:4",
+        "6:4"
+      ],
+      "rect": [
+        118,
+        246,
+        140,
+        264
+      ],
+      "clear": [
+        "giacca",
+        "capelli"
+      ]
+    },
+    {
+      "motivo": "bretella della salopette fra matita e colletto nelle pose di scrittura, rimasta senza parte",
+      "cells": [
+        "2:4",
+        "3:4",
+        "4:4",
+        "5:4",
+        "6:4",
+        "7:4",
+        "8:4",
+        "9:4"
+      ],
+      "rect": [
+        105,
+        236,
+        165,
+        300
+      ],
+      "strap": true
     }
   ]
 }

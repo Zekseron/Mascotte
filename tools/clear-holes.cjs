@@ -8,6 +8,9 @@
 // poi rigenerare la mappa delle parti. Un buco è una zona quasi bianca (saturazione < 0,07, luminosità > 0,9, almeno 20 pixel)
 // che attorno ha capelli o giacca (≥ 12%) e niente pelle né occhi: così restano intatti bianco degli occhi, denti, pagine,
 // colletto e nuvolette. Il bianco diventa trasparenza («colore in alfa»), anche nel bordo sfumato di 2 pixel, senza aloni.
+// I buchi che toccano la pelle (fra capelli, mano e manica) la regola li salta: si indicano a mano in
+// characters-src/<categoria>/<id>/holes.json, {"holes": [{"cell": "col:riga", "at": [x, y], "motivo": "…"}]}, con un punto
+// dentro il bianco o a meno di 6 pixel; viene tolta solo la zona bianca che contiene quel punto.
 const fs = require('node:fs');
 const path = require('node:path');
 const { createCanvas, loadImage } = require(path.join(__dirname, '..', 'windows', 'node_modules', '@napi-rs', 'canvas'));
@@ -39,12 +42,24 @@ async function main() {
   const index = name => config.parts.indexOf(name) + 1;
   const HAIR = index('capelli'), JACKET = index('giacca'), SKIN = index('pelle'), EYES = index('occhi');
   const found = [], edits = [];
+  const holesFile = path.join(ROOT, 'characters-src', path.relative('characters', config.dir), 'holes.json');
+  const manual = fs.existsSync(holesFile) ? JSON.parse(fs.readFileSync(holesFile, 'utf8')).holes : [];
   for (let row = 0; row < H / fh; row++) for (let col = 0; col < W / fw; col++) {
     const at = (x, y) => ((row * fh + y) * W + col * fw + x) * 4;
     const white = new Uint8Array(fw * fh), seen = new Uint8Array(fw * fh);
     for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) {
       const i = at(x, y); if (d[i + 3] < 200) continue;
       const [, s, v] = rgbToHsv(d[i], d[i + 1], d[i + 2]); if (s < 0.07 && v > 0.9) white[y * fw + x] = 1;
+    }
+    // Punti indicati a mano: il pixel bianco più vicino (entro 6 pixel) segna la zona da togliere comunque.
+    const forced = new Set();
+    for (const hole of manual.filter(item => item.cell === `${col}:${row}`)) {
+      let best = -1, bestD = 37;
+      for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
+        const x = hole.at[0] + dx, y = hole.at[1] + dy, dist = dx * dx + dy * dy;
+        if (x >= 0 && y >= 0 && x < fw && y < fh && white[y * fw + x] && dist < bestD) { best = y * fw + x; bestD = dist; }
+      }
+      if (best < 0) console.warn(`  holes.json: nessun bianco vicino a ${hole.cell} (${hole.at})`); else forced.add(best);
     }
     for (let start = 0; start < fw * fh; start++) {
       if (!white[start] || seen[start]) continue;
@@ -61,7 +76,8 @@ async function main() {
           if (p === HAIR || p === JACKET) hair++; else if (p === SKIN) skin++; else if (p === EYES) eyes++;
         }
       }
-      if (cells.length < 20 || !ring || hair / ring < 0.12 || skin / ring >= 0.03 || eyes / ring >= 0.02) continue;
+      const chosen = cells.some(k => forced.has(k));
+      if (!chosen && (cells.length < 20 || !ring || hair / ring < 0.12 || skin / ring >= 0.03 || eyes / ring >= 0.02)) continue;
       // Buco confermato: bianco in alfa nella zona e nel bordo di 2 pixel.
       const touched = new Set();
       for (const k of cells) {

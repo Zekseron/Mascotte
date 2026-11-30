@@ -1,0 +1,37 @@
+{
+  "nota": "Buchi bianchi indicati a mano per tools/clear-holes.cjs: zone di bianco pieno rimaste dallo scontorno che toccano la pelle, quindi la regola automatica le salta. Coordinate in pixel della cella 320×512, un punto dentro il bianco.",
+  "holes": [
+    {
+      "cell": "3:11",
+      "at": [
+        108,
+        227
+      ],
+      "motivo": "error da seduta: fra ricciolo, mano e manica sopra la spalla destra"
+    },
+    {
+      "cell": "13:10",
+      "at": [
+        80,
+        183
+      ],
+      "motivo": "celebrate da seduta: dietro la mano alzata, fra dita e capelli"
+    },
+    {
+      "cell": "14:10",
+      "at": [
+        78,
+        186
+      ],
+      "motivo": "celebrate da seduta: dietro la mano alzata, fra dita e capelli"
+    },
+    {
+      "cell": "15:10",
+      "at": [
+        76,
+        190
+      ],
+      "motivo": "celebrate da seduta: dietro la mano alzata, fra dita e capelli"
+    }
+  ]
+}
