@@ -28,8 +28,6 @@ function captureFrame() {
 function prepareShare() {
   if (!$('input').value.trim()) { $('status').textContent = 'Scrivi una domanda prima di allegare il fotogramma.'; return; }
   const frame = captureFrame(); if (!frame) return;
-  pendingImage = frame;
-  $('share-preview').src = pendingImage;
-  $('share-notice').textContent = current.engine === 'locale' ? 'Confermando, il fotogramma viene analizzato dal modello locale sul ' + current.deviceName + '. Non viene inviato a Codex o Claude e non viene salvato nella cronologia.' : `Il fotogramma resta sul dispositivo finché non confermi. Confermando, viene inviato a ${current.engine === 'codex' ? 'Codex' : 'Claude'} con il tuo account. Non viene salvato nella cronologia Mascotte.`;
-  $('share-dialog').showModal();
+  // Niente finestra di conferma: il fotogramma parte subito con il messaggio (richiesta dell'utente, 30 novembre 2026).
+  submit(frame);
 }

@@ -12,11 +12,7 @@ function listButton(label, onClick, disabled) {
 }
 // Pulsante che invia un'azione senza dati e mostra la risposta.
 const onClickRender = (id, action) => $(id).addEventListener('click', async () => render(await invoke(action)));
-let current = null, drafts = { codex: '', claude: '', locale: '' }, watchStream = null, pendingImage = null, memorySource = 'manuale', remotePending = null;
-// Servizi remoti già confermati in questa esecuzione: dopo il primo invio i messaggi di testo partono senza nuova conferma.
-// La finestra della chat viene solo nascosta, quindi l'elenco dura finché Mascotte resta aperta. Immagini e secondo parere chiedono sempre.
-const remoteConfirmed = new Set();
-const remoteKey = engine => current?.agent?.enabled ? `${engine}|agent|${current.agent.workspace}` : engine;
+let current = null, drafts = { codex: '', claude: '', locale: '' }, watchStream = null, memorySource = 'manuale', remotePending = null;
 let selectedTab = 'chat';
 // Impostazioni al posto della chat: l'ingranaggio apre, «← Chat» (o l'ingranaggio di nuovo) torna indietro.
 function selectTab(tab) {

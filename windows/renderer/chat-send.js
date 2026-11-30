@@ -1,5 +1,5 @@
 'use strict';
-// Note, conferma degli invii a Codex e Claude, invio dei messaggi.
+// Note, secondo parere a Codex e Claude, invio dei messaggi.
 // Fa parte della chat divisa in più script classici: ordine di caricamento in chat.html (globali condivisi).
 function openMemory(text = '', source = 'manuale') { memorySource = source; $('memory-text').value = text.slice(0, 2000); $('memory-dialog').showModal(); }
 // `preview`: immagine mostrata nella conferma. Senza `imageData` è il fotogramma conservato da Mascotte (useLastFrame).
@@ -13,7 +13,7 @@ function openRemote(text, engine, imageData = null, noHistory = false, preview =
   $('remote-context').textContent = context.length ? JSON.stringify(context, null, 2) : 'Nessun messaggio precedente.';
   $('remote-image-status').textContent = preview && noHistory ? 'Fotogramma da inviare insieme al testo (togli la spunta per mandare solo il testo):' : imageData ? 'È incluso anche il fotogramma che hai appena approvato.' : 'Nessuna immagine allegata.';
   const name = SERVICE_NAMES[engine] || 'Claude';
-  $('remote-once').textContent = noHistory ? `Secondo parere in Chat, senza cronologia: il servizio scelto non accede a file o comandi, anche con la modalità Agente attiva.` : imageData ? '' : `Dopo questa conferma, i prossimi messaggi a ${name} partiranno senza chiedere finché non chiudi Mascotte. Immagini e secondo parere chiedono sempre conferma.`;
+  $('remote-once').textContent = noHistory ? `Secondo parere in Chat, senza cronologia: il servizio scelto non accede a file o comandi, anche con la modalità Agente attiva.` : '';
   if (current.agent?.enabled && !noHistory) {
     $('remote-context').textContent = current.agent.session ? 'La sessione agente salvata viene ripresa dal servizio. Può contenere file e risultati dei turni precedenti.' : 'Nuova sessione agente, separata dalla chat.';
     $('remote-once').textContent = `Modalità Agente · ${current.agent.workspace || 'cartella non scelta'}. ${name} può leggere file, proporre modifiche ed eseguire comandi. Anche il contenuto letto e gli output possono essere inviati al servizio. Le richieste di permesso compariranno nella chat.`;
@@ -34,7 +34,9 @@ async function submit(imageData = null, noHistory = false, confirmed = false, us
     const opened = await invoke('open-request', text);
     if (opened?.handled === true) { $('input').value = ''; drafts[engine] = ''; render(await invoke('snapshot')); $('input').focus(); return; }
   }
-  if (engine !== 'locale' && !confirmed && (imageData || noHistory || !remoteConfirmed.has(remoteKey(engine)))) { openRemote(text, engine, imageData, noHistory); return; }
+  // Richiesta dell'utente (30 novembre 2026): Invio manda subito anche a Codex e Claude, con o senza fotogramma e in modalità Agente.
+  // Resta la finestra solo per il secondo parere, dove si sceglie il servizio.
+  if (engine !== 'locale' && !confirmed && noHistory) { openRemote(text, engine, imageData, noHistory); return; }
   $('input').value = ''; drafts[engine] = ''; $('send').disabled = true;
   await invoke('send', imageData || noHistory || useLastFrame ? { text, ...(imageData ? { imageData } : {}), ...(noHistory ? { noHistory: true } : {}), ...(useLastFrame ? { useLastFrame: true } : {}) } : text);
   const next = await invoke('snapshot');

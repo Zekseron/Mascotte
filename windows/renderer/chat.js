@@ -15,8 +15,8 @@ window.addEventListener('keydown', event => {
 });
 $('input').addEventListener('input', () => { if (current) drafts[current.engine] = $('input').value; $('send').disabled = !current?.busy && !$('input').value.trim(); });
 $('engine').addEventListener('change', async () => { const next = await invoke('engine', $('engine').value); if (!next) { if (current) $('engine').value = current.engine; return; } $('input').value = drafts[next.engine] || ''; render(next); $('input').focus(); });
-$('agent-mode').addEventListener('change', async () => { remoteConfirmed.clear(); render(await invoke('agent-mode', $('agent-mode').value === 'agent')); });
-$('agent-workspace').addEventListener('click', async () => { remoteConfirmed.clear(); render(await invoke('agent-workspace')); });
+$('agent-mode').addEventListener('change', async () => render(await invoke('agent-mode', $('agent-mode').value === 'agent')));
+$('agent-workspace').addEventListener('click', async () => render(await invoke('agent-workspace')));
 $('new').addEventListener('click', async () => { $('input').value = ''; drafts[current.engine] = ''; render(await invoke('new')); });
 $('settings-back').addEventListener('click', () => selectTab('chat'));
 $('settings-toggle').addEventListener('click', async () => { if (selectedTab === 'settings') { selectTab('chat'); $('input').focus(); return; } selectTab('settings'); render(await invoke('local-scan')); });
@@ -61,7 +61,7 @@ $('alarm-snooze').addEventListener('click', async () => { stopAlarmSound(); rend
 $('alarm-dialog').addEventListener('cancel', event => { event.preventDefault(); stopAlarmSound(); invoke('alarm-stop').then(render); });
 $('remote-cancel').addEventListener('click', () => { remotePending = null; $('remote-image').removeAttribute('src'); $('remote-dialog').close(); });
 $('remote-dialog').addEventListener('cancel', () => { remotePending = null; });
-$('remote-confirm').addEventListener('click', async () => { const text = $('remote-text').value.trim(); if (!text || !remotePending) return; const selected = $('remote-engine').value, pending = remotePending; remotePending = null; if (!pending.imageData && !pending.noHistory) remoteConfirmed.add(remoteKey(selected)); const include = $('remote-image-choice').hidden || $('remote-include-image').checked; $('remote-dialog').close(); $('remote-image').removeAttribute('src'); const next = await invoke('engine', selected); $('input').value = text; render(next); await submit(include ? pending.imageData : null, pending.noHistory, true, include && pending.useLastFrame); });
+$('remote-confirm').addEventListener('click', async () => { const text = $('remote-text').value.trim(); if (!text || !remotePending) return; const selected = $('remote-engine').value, pending = remotePending; remotePending = null; const include = $('remote-image-choice').hidden || $('remote-include-image').checked; $('remote-dialog').close(); $('remote-image').removeAttribute('src'); const next = await invoke('engine', selected); $('input').value = text; render(next); await submit(include ? pending.imageData : null, pending.noHistory, true, include && pending.useLastFrame); });
 $('guide-git').addEventListener('click', () => invoke('cli-guide', 'git'));
 $('guide-node').addEventListener('click', () => invoke('cli-guide', 'node'));
 onClickRender('update-app', 'update-run');
@@ -87,9 +87,6 @@ $('watch-source').addEventListener('change', () => { $('toggle-watch').disabled 
 $('toggle-watch').addEventListener('click', startWatching);
 $('stop-watch').addEventListener('click', stopWatching);
 $('share-view').addEventListener('click', prepareShare);
-$('confirm-share').addEventListener('click', async () => { const image = pendingImage; clearPendingImage(); if (image) await submit(image); });
-$('cancel-share').addEventListener('click', clearPendingImage);
-$('share-dialog').addEventListener('cancel', clearPendingImage);
 window.mascotte.onWatchStop(stopWatchLocal);
 window.mascotte.onChat(render);
 restoreSections();

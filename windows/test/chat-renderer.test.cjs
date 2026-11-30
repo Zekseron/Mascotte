@@ -169,7 +169,7 @@ test('A3: indicatore coerente su video pronto/non pronto, cambio servizio e stop
   assert.equal(evaluate('frameReady()'), false);
 });
 
-test('A3: invio locale automatico preservato; remoto richiede conferma senza inviare immagini automaticamente', async () => {
+test('A3: invio locale automatico preservato; remoto parte subito senza inviare immagini automaticamente', async () => {
   for (const engine of ['locale', 'codex']) {
     const { render, element, evaluate, calls, setHandler } = loadChatDom();
     const value = chatFixture({ engine, watching: true, localVision: true, watchName: 'Prova' });
@@ -182,9 +182,8 @@ test('A3: invio locale automatico preservato; remoto richiede conferma senza inv
     if (engine === 'locale') {
       assert.equal(sent.length, 1); assert.equal(sent[0][1].imageData, 'data:image/jpeg;base64,fixture');
     } else {
-      assert.equal(sent.length, 0); assert.equal(element('remote-image-status').textContent, 'Nessuna immagine allegata.');
-      await evaluate('submit(null, false, true)');
-      assert.deepEqual(calls.find(([action]) => action === 'send'), ['send', 'domanda']);
+      // Invio parte subito, senza finestra di conferma e senza fotogramma automatico.
+      assert.deepEqual(sent, [['send', 'domanda']]); assert.equal(element('remote-text').value ?? '', '', 'nessuna finestra di conferma');
     }
   }
 });
