@@ -1445,9 +1445,9 @@ def reading():
 
 def writing():
     # tre passate di matita sul blocco, poi una pausa con un battito di ciglia
-    seq = [(Pose(hand=f"pad{c}", eyes="blocco", breath=0.3 + 0.1 * (k % 2)), 130) for k in range(3) for c in (0, 1, 2, 1)]
-    seq += [(Pose(hand="pad0", eyes="blocco", breath=0.5), 400), (Pose(hand="pad0", eyes="closed", breath=0.5), 110),
-            (Pose(hand="pad0", eyes="blocco", breath=0.4), 300)]
+    seq = [(Pose(hand=f"pad{c}", eyes="libro1", breath=0.3 + 0.1 * (k % 2)), 130) for k in range(3) for c in (0, 1, 2, 1)]
+    seq += [(Pose(hand="pad0", eyes="libro1", breath=0.5), 400), (Pose(hand="pad0", eyes="closed", breath=0.5), 110),
+            (Pose(hand="pad0", eyes="libro1", breath=0.4), 300)]
     return seq, True
 
 
