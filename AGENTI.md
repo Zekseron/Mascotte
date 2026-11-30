@@ -7,7 +7,7 @@ La chat normale resta disponibile con Locale, Codex e Claude. Con Codex o Claude
 1. Scegli Codex o Claude. Occorre la relativa CLI installata e autenticata; Mascotte non gestisce il login e non inserisce chiavi API.
 2. Passa da **Chat** ad **Agente · file e comandi**.
 3. Premi **Scegli cartella…** e seleziona il progetto. Cambiare cartella avvia una nuova conversazione agente per quel servizio.
-4. Scrivi un compito concreto, per esempio «Leggi questo progetto, correggi il problema e lancia i test». Il primo invio remoto richiede conferma anche se avevi già confermato la chat normale.
+4. Scrivi un compito concreto, per esempio «Leggi questo progetto, correggi il problema e lancia i test». Dalla 0.10.3 il compito parte subito con Invio, senza finestra di conferma: la cartella scelta e le richieste di permesso restano visibili nella chat.
 5. Consulta **Attività e modifiche**. Quando il motore chiede un permesso puoi consentire quella singola operazione o rifiutarla. I chiarimenti si compilano nella stessa finestra; non vengono approvati automaticamente.
 
 **Interrompi** ferma il processo e i suoi figli. Non ripristina i file già modificati: usa Git o una copia di lavoro per poterli confrontare e recuperare. Se chiudi la finestra della chat durante il lavoro, il compito viene interrotto come nella chat normale.

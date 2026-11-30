@@ -1,6 +1,7 @@
 name: Release Windows
-# Al push di un tag v* costruisce e pubblica i pacchetti Windows.
-# Se la release di quel tag esiste già (pubblicata prima solo per Mac), il push non costruisce nulla:
+# Al push di un tag v* costruisce i pacchetti Windows e crea la release IN BOZZA (regola in AGENTS.md:
+# si pubblica insieme al pacchetto Mac con `gh release edit --draft=false`).
+# Se la release di quel tag esiste già (bozza creata dal Mac), il push non costruisce nulla:
 # i pacchetti Windows si aggiungono dopo il collaudo avviando il workflow a mano con lo stesso tag.
 on:
   push:
@@ -29,7 +30,7 @@ jobs:
           $exists = $LASTEXITCODE -eq 0
           $global:LASTEXITCODE = 0
           if ($exists -and $env:GITHUB_EVENT_NAME -eq 'push') {
-            Write-Host "La release $env:TAG esiste già (pubblicata solo per Mac): nessun pacchetto Windows costruito. Dopo il collaudo avvia il workflow a mano con questo tag."
+            Write-Host "La release $env:TAG esiste già (bozza o release del Mac): nessun pacchetto Windows costruito. Dopo il collaudo avvia il workflow a mano con questo tag."
             "skip=true" >> $env:GITHUB_OUTPUT
           } else {
             "skip=false" >> $env:GITHUB_OUTPUT
@@ -73,9 +74,9 @@ jobs:
           $version = (Get-Content windows/package.json -Raw | ConvertFrom-Json).version
           $files = @("windows/dist/Mascotte-Windows-$version-x64.zip", "windows/dist/Mascotte-Setup-$version-x64.exe")
           if ('${{ steps.check.outputs.exists }}' -eq 'true') {
-            # Release già pubblicata per Mac: si aggiungono i pacchetti Windows senza toccare quelli esistenti.
+            # Release già creata dal Mac (di norma in bozza): si aggiungono i pacchetti Windows senza toccare quelli esistenti.
             gh release upload $env:TAG @files
           } else {
-            gh release create $env:TAG @files --verify-tag --title "Mascotte $version — Windows" --notes-file RELEASE-NOTES.md
+            gh release create $env:TAG @files --verify-tag --draft --title "Mascotte $version — Windows e Mac" --notes-file RELEASE-NOTES.md
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
