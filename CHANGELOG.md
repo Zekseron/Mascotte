@@ -4,8 +4,12 @@ Tutte le versioni di Mascotte, dalla più recente. Ogni versione ha la sua pagin
 
 ## Non ancora rilasciato
 
+- Nessuna modifica dopo la 0.10.3.
+
+## 0.10.3 — in preparazione · Windows e Mac
+
 - **Invio diretto a Codex e Claude.** Premendo Invio il messaggio parte subito, senza finestra di conferma, anche con un fotogramma allegato e in modalità Agente. Solo il secondo parere mostra prima cosa partirebbe.
-- **Colori di Luma più precisi.** Corrette le zone che non prendevano il colore scelto o lo prendevano sbagliato: braccio alzato in `celebrate`, manica in `working`, spalla e colletto in `reading` e `writing`, onde sonore e capelli dietro la spalla in `listening`, lente e mano in `look`, bordo esterno della figura. Tolti quattro riquadri bianchi nelle pose sedute.
+- **Colori di Luma più precisi.** Corrette le zone che non prendevano il colore scelto o lo prendevano sbagliato: braccio alzato in `celebrate`, manica in `working`, spalla, colletto e bretella in `reading` e `writing`, onde sonore e capelli dietro la spalla in `listening`, lente e mano in `look`, bordo esterno della figura. Tolti quattro riquadri bianchi nelle pose sedute.
 - **Viso di Luma in `writing`.** Occhi uguali a quelli di `reading`: iridi della giusta grandezza e viso allineato alla testa.
 
 ## 0.10.2 — 26 novembre 2026 · Windows e Mac

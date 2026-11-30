@@ -1,21 +1,24 @@
-# Mascotte 0.10.2 — Windows e Mac
+# Mascotte 0.10.3 — Windows e Mac
 
-Disponibile per **Windows x64** e **Mac Apple Silicon**. Su Windows questa versione porta anche il fumetto con gli avvisi e i promemoria, le sveglie e la Diagnostica introdotti nelle versioni 0.10.0 e 0.10.1.
+Disponibile per **Windows x64** e **Mac Apple Silicon**. Cosa è cambiato in tutte le versioni: [CHANGELOG.md](https://github.com/Zekseron/Mascotte/blob/main/CHANGELOG.md).
 
-## Correzione
+## Novità
 
-- **Porta degli eventi occupata da un altro programma.** Per ricevere gli avvisi degli hook di Claude Code e Codex, Mascotte apre una porta solo sul computer, di solito la 8766. Se un altro programma la sta già usando, prima Mascotte non riceveva più gli eventi e la mascotte smetteva di reagire. Ora sceglie da sola un'altra porta: 8767 o 8768, altrimenti una porta libera indicata dal sistema (sempre nell'intervallo 49152–65535, mai porte di servizi come SSH o HTTPS). Gli hook la trovano da soli: non devi fare nulla.
-- **Diagnostica più chiara.** In **Impostazioni → Diagnostica**, la voce «Ricezione degli eventi» dice quale porta usa Mascotte e, se la 8766 era occupata, da quale programma. Spiegazione in [PROBLEMI.md](https://github.com/Zekseron/Mascotte/blob/main/PROBLEMI.md#eventi).
+- **Invio diretto a Codex e Claude.** Premendo Invio il messaggio parte subito, senza la finestra di conferma, anche con un fotogramma allegato con «Allega fotogramma…» e in modalità Agente. Solo il **secondo parere** mostra ancora prima cosa partirebbe, perché lì scegli a quale servizio mandarlo. Dettagli su cosa viene inviato in [PRIVACY.md](https://github.com/Zekseron/Mascotte/blob/main/PRIVACY.md).
+
+## Correzioni
+
+- **Colori di Luma più precisi.** Zone che non prendevano il colore scelto, o lo prendevano sbagliato, sono state corrette in molte animazioni: braccio alzato mentre festeggia da seduta, manica mentre lavora, spalla, colletto e bretella mentre legge e scrive, onde sonore e capelli dietro la spalla mentre ascolta, lente e mano mentre osserva, sottile bordo arancione attorno alla figura.
+- **Riquadri bianchi** tolti in quattro pose sedute (dietro la mano alzata e sopra la spalla).
+- **Viso di Luma mentre scrive.** Gli occhi sono ora gli stessi di quando legge: iridi della giusta grandezza e viso allineato alla testa.
 
 ## Verifiche
 
 - Test automatici su macOS, Windows e Linux a ogni modifica (355).
-- Prove sul Mac: 8766 occupata da un'altra copia di Mascotte (riserva 8767), 8766–8768 tutte occupate (porta scelta dal sistema), avvisi di un hook reale arrivati in entrambi i casi, Diagnostica con il nome del programma che occupa la porta.
-
-- Prove su Windows: ZIP e installer NSIS, aggiornamento locale dalla 0.9.9, fumetto e sveglie, Diagnostica, porta di riserva e avvisi da sessioni reali di Codex e Claude.
+- Prove sul Mac: invio diretto con Codex e Claude, colori di Luma con tinte molto diverse dalle originali in tutte le animazioni segnalate, da seduta e in piedi.
 
 ## Aggiornamento
 
 - In Mascotte per Windows o Mac, apri **Impostazioni → Controlla aggiornamenti**.
-- Su Windows, usa `Mascotte-Setup-0.10.2-x64.exe` oppure estrai tutto lo ZIP `Mascotte-Windows-0.10.2-x64.zip`. [Guida Windows](https://github.com/Zekseron/Mascotte/blob/main/WINDOWS.md)
-- Su Mac, scarica `Mascotte-Mac-0.10.2-arm64.zip`, estrailo e sposta `Mascotte.app` in Applicazioni. Il pacchetto usa la firma locale di Mascotte. [Guida all'installazione](https://github.com/Zekseron/Mascotte/blob/main/LEGGIMI.md)
+- Su Windows, usa `Mascotte-Setup-0.10.3-x64.exe` oppure estrai tutto lo ZIP `Mascotte-Windows-0.10.3-x64.zip`. [Guida Windows](https://github.com/Zekseron/Mascotte/blob/main/WINDOWS.md)
+- Su Mac, scarica `Mascotte-Mac-0.10.3-arm64.zip`, estrailo e sposta `Mascotte.app` in Applicazioni. Il pacchetto usa la firma locale di Mascotte. [Guida all'installazione](https://github.com/Zekseron/Mascotte/blob/main/LEGGIMI.md)

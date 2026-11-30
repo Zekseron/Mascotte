@@ -2,7 +2,7 @@
 
 Una mascotte desktop per **Windows (x64)** e **Mac (Apple Silicon)** che reagisce con animazioni a Claude Code e Codex, e che all'occorrenza fa domande al volo, risponde con un'IA locale o guarda una finestra che scegli tu. Il personaggio è intercambiabile: sono inclusi il gattino in pixel art Rosso e Luma, illustrata.
 
-Versioni distribuite: [Mac Apple Silicon 0.10.2](https://github.com/Zekseron/Mascotte/releases/tag/v0.10.2) e [Windows 0.10.2](https://github.com/Zekseron/Mascotte/releases/tag/v0.10.2).
+Versioni distribuite: [Mac Apple Silicon 0.10.3](https://github.com/Zekseron/Mascotte/releases/tag/v0.10.3) e [Windows 0.10.3](https://github.com/Zekseron/Mascotte/releases/tag/v0.10.3).
 
 Cosa è cambiato in ogni versione: [CHANGELOG.md](CHANGELOG.md). Progetto e decisioni: [DESIGN.md](DESIGN.md).
 
